@@ -14,8 +14,10 @@ node --test scripts/tests/*.test.cjs
 for file in scripts/*.cjs scripts/tests/*.cjs; do node --check "$file"; done
 python3 -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/openai-plugin-zip.py').read_text())"
 for file in scripts/setup.sh .claude/hooks/worktree-setup.sh; do bash -n "$file"; done
-actionlint .github/workflows/*.yml
+actionlint -ignore 'unexpected key "queue"' .github/workflows/*.yml
 ```
+
+Actionlint 1.7.12 does not recognize GitHub Actions’ `queue: max` syntax; the narrow ignore keeps all other lint diagnostics enabled.
 
 The archive contains the four allowlisted files at its root and is reproducible. Keep generated archives outside the checkout. Pull requests to main, pushes to main, and release candidates run the same validation.
 
