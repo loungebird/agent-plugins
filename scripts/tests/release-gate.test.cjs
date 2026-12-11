@@ -32,12 +32,19 @@ test('gate checks actual remote tag and main ancestry', t => {
   run('switch', '-c', 'main');
   fs.mkdirSync(path.join(repo, 'openai'));
   fs.writeFileSync(path.join(repo, 'openai/plugin.json'), '{"version":"1.0.1"}\n');
+  fs.mkdirSync(path.join(repo, 'claude/.claude-plugin'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'claude/.claude-plugin/plugin.json'), '{"version":"1.0.1"}\n');
   run('add', '.'); run('commit', '-m', 'Initial'); run('push', '-u', 'origin', 'main');
   const first = run('rev-parse', 'HEAD');
   run('tag', '-a', '1.0.1', '-m', 'Release'); run('push', 'origin', '1.0.1');
   const output = path.join(dir, 'output');
   const gate = () => spawnSync(process.execPath, [path.join(__dirname, '../release-gate.cjs')], { cwd: repo, env: { ...process.env, GITHUB_REF: 'refs/tags/1.0.1', GITHUB_OUTPUT: output }, encoding: 'utf8' });
   { const result = gate(); assert.equal(result.status, 0, result.stderr); }
+  fs.rmSync(path.join(repo, 'claude/.claude-plugin/plugin.json'));
+  assert.notEqual(gate().status, 0);
+  fs.writeFileSync(path.join(repo, 'claude/.claude-plugin/plugin.json'), '{"version":"1.0.2"}\n');
+  assert.notEqual(gate().status, 0);
+  fs.writeFileSync(path.join(repo, 'claude/.claude-plugin/plugin.json'), '{"version":"1.0.1"}\n');
   fs.writeFileSync(path.join(repo, 'openai/plugin.json'), '{"version":"1.0.2"}\n');
   assert.notEqual(gate().status, 0);
   fs.writeFileSync(path.join(repo, 'openai/plugin.json'), '{"version":"1.0.1"}\n');

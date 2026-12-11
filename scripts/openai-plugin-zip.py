@@ -8,6 +8,7 @@ import sys
 import zipfile
 
 FILES = ('plugin.json', 'mcp.json', 'assets/icon.png', 'skills/lounge-occupancy/SKILL.md')
+CLAUDE_FILES = ('.claude-plugin/plugin.json', '.mcp.json', 'README.md', 'LICENSE', 'assets/icon.png', 'skills/lounge-occupancy/SKILL.md')
 
 
 def check_png(filename):
@@ -51,18 +52,18 @@ def check_png(filename):
         raise ValueError('Empty PNG image data')
 
 
-def pack(root, output):
+def pack(root, output, files):
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_STORED) as archive:
-        for name in FILES:
+        for name in files:
             info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (stat.S_IFREG | 0o644) << 16
             archive.writestr(info, (root / name).read_bytes())
 
 
-def check(root, output):
+def check(root, output, files):
     with zipfile.ZipFile(output) as archive:
-        if archive.namelist() != list(FILES):
+        if archive.namelist() != list(files):
             raise ValueError('Unexpected archive layout')
         for entry in archive.infolist():
             if not stat.S_ISREG(entry.external_attr >> 16):
@@ -76,11 +77,11 @@ if __name__ == '__main__':
     root = pathlib.Path(source)
     if action == 'icon':
         check_png(root)
-    elif action == 'pack':
+    elif action in ('pack', 'claude-pack'):
         target, = targets
-        pack(root, target)
-    elif action == 'check':
+        pack(root, target, CLAUDE_FILES if action.startswith('claude-') else FILES)
+    elif action in ('check', 'claude-check'):
         target, = targets
-        check(root, target)
+        check(root, target, CLAUDE_FILES if action.startswith('claude-') else FILES)
     else:
         raise ValueError('Unknown action')

@@ -44,10 +44,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Build validated archive
+      - name: Build validated archives
         env:
           TAG: ${{ github.ref_name }}
-        run: node scripts/openai-plugin.cjs pack "$RUNNER_TEMP/loungebird-openai-$TAG.zip"
+        run: |
+          node scripts/openai-plugin.cjs pack "$RUNNER_TEMP/loungebird-openai-$TAG.zip"
+          node scripts/claude-plugin.cjs pack "$RUNNER_TEMP/loungebird-claude-$TAG.zip"
       - name: Revalidate release tag
         run: |
           git fetch origin main:refs/remotes/origin/main
@@ -56,4 +58,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" "$RUNNER_TEMP/loungebird-openai-$TAG.zip" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag
+        run: gh release create "$TAG" "$RUNNER_TEMP/loungebird-openai-$TAG.zip" "$RUNNER_TEMP/loungebird-claude-$TAG.zip" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag

@@ -4,11 +4,7 @@ const path = require('node:path');
 const { parseVersion, increasing } = require('./release-gate.cjs');
 
 function inventory(root = process.cwd()) {
-  const files = fs.readdirSync(root, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
-    .map(entry => path.join(root, entry.name, 'plugin.json'))
-    .filter(file => fs.existsSync(file)).sort();
-  if (!files.length) throw new Error('No platform manifests found');
+  const files = ['openai/plugin.json', 'claude/.claude-plugin/plugin.json'].map(file => path.join(root, file));
   return files.map(file => {
     const text = fs.readFileSync(file, 'utf8');
     const data = JSON.parse(text);

@@ -120,4 +120,4 @@ function main() {
   } else throw new Error('Usage: node scripts/openai-plugin.cjs check [archive.zip] | pack archive.zip');
 }
 if (require.main === module) { try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; } }
-module.exports = { validate };
+module.exports = { validate, regularTree, keys, nonempty, httpsUrl };

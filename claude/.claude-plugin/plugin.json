@@ -1,0 +1,21 @@
+{
+  "name": "loungebird",
+  "version": "1.0.1",
+  "description": "Live lounge occupancy, historical trends and forecasts for London Heathrow.",
+  "author": {
+    "name": "Loungebird",
+    "url": "https://www.loungebird.app/"
+  },
+  "homepage": "https://www.loungebird.app/",
+  "repository": "https://github.com/loungebird/agent-plugins",
+  "license": "MIT",
+  "keywords": [
+    "airport",
+    "lounge",
+    "travel",
+    "occupancy"
+  ],
+  "icon": "./assets/icon.png",
+  "displayName": "Loungebird",
+  "privacyPolicyUrl": "https://www.loungebird.app/privacy"
+}

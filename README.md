@@ -1,5 +1,5 @@
 # Loungebird Agent Plugins
 
-The OpenAI plugin connects ChatGPT to the public Loungebird MCP service for lounge information. Its portable package lives in [openai](openai/) and uses anonymous access.
+Loungebird connects ChatGPT and Claude to the public Loungebird MCP service for lounge information. The [OpenAI](openai/) and [Claude](claude/) packages use anonymous access.
 
 See the [maintainer guide](docs/DEVELOPMENT.md) for validation, packaging, releases, and submission.

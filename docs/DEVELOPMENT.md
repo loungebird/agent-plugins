@@ -2,7 +2,7 @@
 
 ## Setup and validation
 
-Install Node.js 24 or later and Python 3.9 or later. No local service credentials or dependency installation is needed. Run `bash scripts/setup.sh` in each checkout. Codex setup and Claude SessionStart and EnterWorktree hooks call the same checkout-local command. The Claude hook ignores unrelated repositories.
+Install Node.js 24 or later and Python 3.9 or later. No local service credentials are needed. Install Claude Code 2.1.332 for the directory validator: `npm install --global @anthropic-ai/claude-code@2.1.332`. Run `bash scripts/setup.sh` in each checkout. Codex setup and Claude SessionStart and EnterWorktree hooks call the same checkout-local command. The Claude hook ignores unrelated repositories.
 
 Run the checks from the repository root:
 
@@ -10,6 +10,10 @@ Run the checks from the repository root:
 node scripts/openai-plugin.cjs check
 node scripts/openai-plugin.cjs pack /tmp/loungebird-openai.zip
 node scripts/openai-plugin.cjs check /tmp/loungebird-openai.zip
+node scripts/claude-plugin.cjs check
+node scripts/claude-plugin.cjs pack /tmp/loungebird-claude.zip
+node scripts/claude-plugin.cjs check /tmp/loungebird-claude.zip
+claude plugin validate ./claude --strict --profile directory
 node --test scripts/tests/*.test.cjs
 for file in scripts/*.cjs scripts/tests/*.cjs; do node --check "$file"; done
 python3 -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/openai-plugin-zip.py').read_text())"
@@ -19,13 +23,13 @@ actionlint -ignore 'unexpected key "queue"' .github/workflows/*.yml
 
 Actionlint 1.7.12 does not recognize GitHub Actions’ `queue: max` syntax; the narrow ignore keeps all other lint diagnostics enabled.
 
-The archive contains the four allowlisted files at its root and is reproducible. Keep generated archives outside the checkout. Pull requests to main, pushes to main, and release candidates run the same validation.
+Each archive has a strict native layout and is reproducible. The OpenAI archive retains its four original files; the Claude archive contains its manifest, MCP configuration, README, license, icon and skill. Shared skill and icon bytes and manifest versions must match. Keep generated archives outside the checkout. Pull requests to main, pushes to main, and release candidates run the same validation.
 
 ## Versions and releases
 
-Each platform manifest at `<platform>/plugin.json` contributes a version to the release inventory. Dispatch the Version Bump workflow on main with a strictly increasing bare `X.Y.Z`; it updates all manifests and opens a PR for normal review and checks. The workflow uses a GitHub App installed or authorized for this repository with contents and pull requests write permissions. The existing organization Actions secrets `APP_ID` and `APP_PRIVATE_KEY` supply its credentials; maintainers should confirm access if the workflow cannot authenticate.
+The release inventory requires both `openai/plugin.json` and `claude/.claude-plugin/plugin.json`. Dispatch the Version Bump workflow on main with a strictly increasing bare `X.Y.Z`; it updates all manifests and opens a PR for normal review and checks. The workflow uses a GitHub App installed or authorized for this repository with contents and pull requests write permissions. The existing organization Actions secrets `APP_ID` and `APP_PRIVATE_KEY` supply its credentials; maintainers should confirm access if the workflow cannot authenticate.
 
-After merging the bump, dispatch Release on main to validate and package without publishing. For an authorized release, push a bare `X.Y.Z` tag pointing to a commit on main. The release gate checks every manifest, main ancestry and the current remote tag, and checks again immediately before publication. The release includes generated notes and `loungebird-openai-<version>.zip`. Upload and submission to OpenAI are separate manual actions.
+After merging the bump, dispatch Release on main to validate and package without publishing. For an authorized release, push a bare `X.Y.Z` tag pointing to a commit on main. The release gate checks every manifest, main ancestry and the current remote tag, and checks again immediately before publication. The release includes generated notes and both `loungebird-openai-<version>.zip` and `loungebird-claude-<version>.zip`. Upload and submission to OpenAI are separate manual actions.
 
 ## OpenAI submission
 
@@ -43,3 +47,11 @@ Test the updated package in a fresh chat. If testing a custom MCP connection aft
 | Which business class lounge should I head to before my flight tomorrow? | Ask about lounge access and visit time as needed, or give an occupancy comparison conditional on entry eligibility. |
 | How busy was South Club Lounge yesterday at 14:30? | Match South Club Lounge and use observed history for 14:30 local time. If there is a reading, give its actual observation time. |
 | How busy will the Concorde Room be at 17:00 tomorrow? | Match Concorde Room and check the forecast for 17:00 local time. Label the estimate or report a closure or missing forecast. |
+
+## Claude submission and smoke checks
+
+In the [Anthropic developer portal](https://claude.ai/directory/manage), submit the shared `https://mcp.loungebird.app/mcp` server separately as a connector. Then submit the plugin using repository `loungebird/agent-plugins`, path `claude`, and the exact immutable bare version tag of the GitHub Release. Complete plugin validation and review, then choose Publish. Follow the [directory publishing guidance](https://claude.com/docs/directory/publish#submit-your-plugin-and-your-mcp-server-as-a-connector). After each release, manually switch the portal to track the new exact tag as described in [changing the tracked tag](https://claude.com/docs/plugins/submit#change-the-tracked-branch-or-tag).
+
+Before submission, exercise the plugin in Claude chat, Cowork, and Claude Code. In Claude chat and Cowork, open Customize > Plugins, upload the Claude ZIP as a personal plugin, and enable its bundled connector. In Claude Code, start `claude --plugin-dir ./claude` from the repository root, use `/mcp` to inspect the connector, and invoke `/loungebird:lounge-occupancy` to check the skill.
+
+In each host ask for Heathrow Terminal 5 lounge hours, compare current North and South Club Lounge occupancy, request a historical reading and a future forecast, and ask an eligibility question with a cabin and loyalty tier. Confirm the MCP tools are available, times and estimates are labeled correctly, missing readings are acknowledged, and no booking or unsupported airport coverage is implied. Check the [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) for current directory requirements.
