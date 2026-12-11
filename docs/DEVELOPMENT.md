@@ -13,7 +13,7 @@ node scripts/openai-plugin.cjs check /tmp/loungebird-openai.zip
 node --test scripts/tests/*.test.cjs
 for file in scripts/*.cjs scripts/tests/*.cjs; do node --check "$file"; done
 python3 -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/openai-plugin-zip.py').read_text())"
-bash -n scripts/setup.sh .claude/hooks/worktree-setup.sh
+for file in scripts/setup.sh .claude/hooks/worktree-setup.sh; do bash -n "$file"; done
 actionlint .github/workflows/*.yml
 ```
 

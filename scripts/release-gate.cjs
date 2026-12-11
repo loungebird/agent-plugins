@@ -44,7 +44,7 @@ function main() {
   for (const { data } of inventory()) validateRelease({ ref, version: data.version, commit, mainContains, remoteCommit });
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'release=true\n');
 }
+module.exports = { parseVersion, increasing, validateRelease };
 if (require.main === module) {
   try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { parseVersion, increasing, validateRelease };
