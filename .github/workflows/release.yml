@@ -7,6 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: release-${{ github.ref_type == 'tag' && 'publish' || github.run_id }}
+  queue: max
 jobs:
   gate:
     runs-on: ubuntu-latest
