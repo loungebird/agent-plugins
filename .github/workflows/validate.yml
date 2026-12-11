@@ -17,7 +17,7 @@ jobs:
           node-version: '24'
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.13'
       - name: Validate package and archive
         run: |
           node scripts/openai-plugin.cjs check
