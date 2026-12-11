@@ -8,7 +8,7 @@ import sys
 import zipfile
 
 FILES = ('plugin.json', 'mcp.json', 'assets/icon.png', 'skills/lounge-occupancy/SKILL.md')
-CLAUDE_FILES = ('.claude-plugin/plugin.json', '.mcp.json', 'README.md', 'LICENSE', 'assets/icon.png', 'skills/lounge-occupancy/SKILL.md')
+CLAUDE_FILES = ('.claude-plugin/plugin.json', '.mcp.json', 'README.md', 'LICENSE', '.claude-plugin/icon.png', 'skills/lounge-occupancy/SKILL.md')
 
 
 def check_png(filename):

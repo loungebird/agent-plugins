@@ -15,7 +15,7 @@
     "travel",
     "occupancy"
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "displayName": "Loungebird",
   "privacyPolicyUrl": "https://www.loungebird.app/privacy"
 }
