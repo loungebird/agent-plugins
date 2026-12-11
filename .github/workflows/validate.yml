@@ -18,11 +18,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Validate package and archive
+      - name: Install Claude validator
+        run: npm install --global @anthropic-ai/claude-code@2.1.332
+      - name: Validate packages and archives
         run: |
           node scripts/openai-plugin.cjs check
           node scripts/openai-plugin.cjs pack "$RUNNER_TEMP/loungebird-openai.zip"
           node scripts/openai-plugin.cjs check "$RUNNER_TEMP/loungebird-openai.zip"
+          node scripts/claude-plugin.cjs check
+          node scripts/claude-plugin.cjs pack "$RUNNER_TEMP/loungebird-claude.zip"
+          node scripts/claude-plugin.cjs check "$RUNNER_TEMP/loungebird-claude.zip"
+          claude plugin validate ./claude --strict --profile directory
       - name: Test and check syntax
         run: |
           node --test scripts/tests/*.test.cjs
