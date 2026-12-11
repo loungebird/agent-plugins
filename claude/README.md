@@ -4,4 +4,4 @@ Loungebird helps you explore lounge information at London Heathrow. Ask Claude a
 
 For example, ask: “Which Heathrow Terminal 5 Club Lounge is quieter right now?” or “How busy will the Concorde Room be tomorrow at 5 pm?”
 
-The plugin connects to the public Loungebird MCP service without an account or credentials. Your requests and relevant details you provide are sent to the service to answer your questions. See the [privacy policy](https://www.loungebird.app/privacy) and [terms](https://www.loungebird.app/terms).
+The plugin connects to the public Loungebird MCP service without an account or credentials. Tool calls send relevant details such as the lounge, visit time, cabin, and loyalty tier to the service as needed to answer your questions. See the [privacy policy](https://www.loungebird.app/privacy) and [terms](https://www.loungebird.app/terms).
