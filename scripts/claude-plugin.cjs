@@ -5,7 +5,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { validate: validateOpenAI, regularTree, keys, nonempty, httpsUrl } = require('./openai-plugin.cjs');
 const { parseVersion } = require('./release-gate.cjs');
-const files = ['.claude-plugin/plugin.json', '.mcp.json', 'README.md', 'LICENSE', 'assets/icon.png', 'skills/lounge-occupancy/SKILL.md'];
+const iconPath = '.claude-plugin/icon.png';
+const files = ['.claude-plugin/plugin.json', '.mcp.json', 'README.md', 'LICENSE', iconPath, 'skills/lounge-occupancy/SKILL.md'];
 function validate(root) {
   const dir = path.join(root, 'claude');
   assert.deepEqual(regularTree(dir).sort(), [...files].sort(), 'Unexpected Claude package contents');
@@ -16,7 +17,7 @@ function validate(root) {
   nonempty(plugin.description, 4000);
   keys(plugin.author, ['name', 'url']); nonempty(plugin.author.name, 80);
   for (const url of [plugin.author.url, plugin.homepage, plugin.repository]) httpsUrl(url);
-  assert.equal(plugin.license, 'MIT'); assert.equal(plugin.icon, './assets/icon.png');
+  assert.equal(plugin.license, 'MIT'); assert.equal(plugin.icon, `./${iconPath}`);
   assert.ok(Array.isArray(plugin.keywords) && plugin.keywords.length > 0);
   plugin.keywords.forEach(keyword => nonempty(keyword, 120));
   assert.deepEqual(JSON.parse(read('.mcp.json')), { mcpServers: { loungebird: { type: 'http', url: 'https://mcp.loungebird.app/mcp' } } });
@@ -26,9 +27,9 @@ function validate(root) {
   validateOpenAI(root);
   const openai = JSON.parse(fs.readFileSync(path.join(root, 'openai/plugin.json')));
   assert.equal(plugin.version, openai.version, 'Platform versions differ');
-  for (const name of ['assets/icon.png', 'skills/lounge-occupancy/SKILL.md']) {
-    assert.ok(read(name).equals(fs.readFileSync(path.join(root, 'openai', name))), `Shared content differs: ${name}`);
-  }
+  const skillPath = 'skills/lounge-occupancy/SKILL.md';
+  assert.ok(read(iconPath).equals(fs.readFileSync(path.join(root, 'openai/assets/icon.png'))), 'Platform icons differ');
+  assert.ok(read(skillPath).equals(fs.readFileSync(path.join(root, 'openai', skillPath))), 'Platform skills differ');
 }
 function main() {
   const [command, arg] = process.argv.slice(2), root = process.cwd();
