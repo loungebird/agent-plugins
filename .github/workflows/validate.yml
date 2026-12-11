@@ -1,0 +1,31 @@
+name: Validate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.9'
+      - name: Validate package and archive
+        run: |
+          node scripts/openai-plugin.cjs check
+          node scripts/openai-plugin.cjs pack "$RUNNER_TEMP/loungebird-openai.zip"
+          node scripts/openai-plugin.cjs check "$RUNNER_TEMP/loungebird-openai.zip"
+      - name: Test and check syntax
+        run: |
+          node --test scripts/tests/*.test.cjs
+          for file in scripts/*.cjs scripts/tests/*.cjs; do node --check "$file"; done
+          python -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/openai-plugin-zip.py').read_text())"
+          bash -n scripts/setup.sh .claude/hooks/worktree-setup.sh
