@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-setup.sh", "SessionStart"], "timeout": 60 }] }],
+    "PostToolUse": [{ "matcher": "EnterWorktree", "hooks": [{ "type": "command", "command": "bash", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/worktree-setup.sh", "PostToolUse"], "timeout": 60 }] }]
+  }
+}

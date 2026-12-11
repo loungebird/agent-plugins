@@ -1,0 +1,97 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "loungebird",
+  "version": "1.0.1",
+  "description": "Live lounge occupancy, historical trends and forecasts for London Heathrow.",
+  "author": {
+    "name": "Loungebird",
+    "url": "https://www.loungebird.app/"
+  },
+  "homepage": "https://www.loungebird.app/",
+  "repository": "https://github.com/loungebird/agent-plugins",
+  "keywords": [
+    "airport",
+    "lounge",
+    "travel",
+    "occupancy"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Loungebird",
+        "shortDescription": "Lounge smarter at LHR",
+        "longDescription": "Find the best time and place to relax before your flight. Loungebird brings live lounge occupancy, historical trends and predictive forecasts for London Heathrow directly into ChatGPT.",
+        "developerName": "Merrick Sapsford",
+        "category": "Travel",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://www.loungebird.app/",
+        "supportURL": "https://www.loungebird.app/",
+        "privacyPolicyURL": "https://www.loungebird.app/privacy",
+        "termsOfServiceURL": "https://www.loungebird.app/terms",
+        "defaultPrompt": [
+          "What is the best business lounge to visit at Heathrow right now?",
+          "I'm oneworld Sapphire. Which lounge should I visit before my flight tomorrow?",
+          "How busy will the Concorde Room be at 5pm today?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Look up a lounge's hours and operational notices at Heathrow Terminal 5.",
+              "prompt": "What time does the Concorde Room at Heathrow Terminal 5 open and close, and are there any temporary closure notices?",
+              "tools_triggered": "list_lounges",
+              "expected_behavior": "Match Concorde Room to concorde at Heathrow Terminal 5. Report its opening and closing times in London local time and describe any relevant closure notice from the catalog."
+            },
+            {
+              "description": "Compare current occupancy across two named Club Lounges.",
+              "prompt": "Which Heathrow Terminal 5 Club Lounge is quieter right now, North or South?",
+              "tools_triggered": "list_lounges, get_lounge_occupancy",
+              "expected_behavior": "Find North and South Club Lounges and request current occupancy for each returned ID. Compare percentages from comparable readings, give their times, and label any predictive reading as an estimate. If the readings cannot be compared, explain why."
+            },
+            {
+              "description": "Look up an observed historical reading at a specific local time.",
+              "prompt": "How busy was South Club Lounge at Heathrow Terminal 5 yesterday at 14:30 London time?",
+              "tools_triggered": "list_lounges, get_lounge_occupancy_history",
+              "expected_behavior": "Resolve the South Club Lounge ID and request date yesterday and time 14:30. Report the observed occupancy and actual observation time if a reading is returned. Otherwise explain that there was no observation within the 15 minutes up to the requested time."
+            },
+            {
+              "description": "Compare two future occupancy forecasts at the same local time.",
+              "prompt": "At 17:00 London time tomorrow, which Heathrow Terminal 5 lounge is forecast to be quieter, the Concorde Room or the First Lounge?",
+              "tools_triggered": "list_lounges, get_lounge_occupancy_forecast",
+              "expected_behavior": "Resolve both lounge IDs and request a forecast for tomorrow at 17:00. Compare percentages for the same forecast time and label them as estimates. Report any closure or missing forecast and avoid ranking a lounge without a comparable estimate."
+            },
+            {
+              "description": "Use airline status and cabin to identify eligible lounges before recommending one.",
+              "prompt": "I'm a BA Silver member flying Economy from Heathrow Terminal 5. Which lounges can I use, and which of those is quietest right now?",
+              "tools_triggered": "list_lounges, get_lounge_occupancy",
+              "expected_behavior": "Pass membershipLevel 2 and ticketClass 0 to list_lounges. Use its eligibility results and opening information to identify available candidates. Compare current readings only for eligible open Club Lounges. Report the times and any occupancy gaps that affect the recommendation."
+            }
+          ],
+          "negative": [
+            {
+              "description": "For requests about an airport outside Heathrow, explain the airport coverage without calling Loungebird tools.",
+              "prompt": "Which lounge at London Gatwick's North Terminal is quietest right now?"
+            },
+            {
+              "description": "Explain that Loungebird cannot make lounge bookings or take payments. Make no Loungebird tool call for this request.",
+              "prompt": "Reserve a spot in the Concorde Room tomorrow at 5 pm and pay for it with my card."
+            },
+            {
+              "description": "Explain that Loungebird offers aggregate occupancy and has no passenger identities. Make no Loungebird tool call for this request.",
+              "prompt": "Can you tell me the names of the passengers in Heathrow's South Club Lounge right now?"
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "Loungebird brings live lounge occupancy, historical readings, forecasts, and opening information for Heathrow Terminal 5 to ChatGPT."
+      }
+    }
+  }
+}
