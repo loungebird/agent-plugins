@@ -1,6 +1,6 @@
 ---
 name: "lounge-occupancy"
-description: "Use Loungebird to see how busy lounges at London Heathrow are, were or are expected to be."
+description: "Use Loungebird to recommend London Heathrow lounges before a flight, check access and hours, and compare current, historical, or forecast crowding."
 ---
 
 ## Find the lounge
@@ -13,7 +13,7 @@ At Heathrow Terminal 5, use the app's display names in replies. The catalog name
 
 ## Check entry requirements
 
-For a lounge recommendation, pass the traveler's known `membershipLevel` and `ticketClass` to `list_lounges` using these codes.
+For a lounge recommendation, use cabin and status details already given in the conversation. Pass the traveler's known `membershipLevel` and `ticketClass` to `list_lounges` using these codes.
 
 | Input               | Loungebird codes                                                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,9 @@ For a lounge recommendation, pass the traveler's known `membershipLevel` and `ti
 | Oneworld membership | Ruby 1, Sapphire 2, Emerald 3                                                                                                            |
 | Ticket class        | Economy (Euro Traveller or World Traveller) 0, Premium Economy (World Traveller Plus) 1, Business (Club Europe or Club World) 2, First 3 |
 
-Use membership level 0 when the traveler says they have no status. Omit a credential if it is unknown. A traveler can qualify by membership or cabin. Use the returned `eligibility` to find candidates before comparing hours, closures, and occupancy. Exclude `ineligible` lounges from the recommendation. Treat `unknown` as unconfirmed access. Ask for the missing tier or cabin if it could change the recommendation, or use lounges the traveler confirms they can enter.
+“I'm flying business,” Club Europe, and Club World all supply `ticketClass: 2`. When a traveler asks for a “business lounge” before their flight and their cabin is unspecified, use `ticketClass: 2` for a conditional comparison. Make the assumption explicit in the reply, for example “If you're flying Business, …”. Use any cabin the traveler has already stated.
+
+Use membership level 0 when the traveler says they have no status. Omit unknown credentials. Either cabin or status can establish eligibility on its own. Compare `eligible` lounges first and exclude `ineligible` lounges from recommendations. Treat `unknown` as unconfirmed access. For an open-ended recommendation, proceed with the eligible options from known credentials or a stated cabin assumption. Ask about a missing credential only when it is needed to answer the access question or make a useful recommendation. You can compare lounges the traveler confirms they can enter.
 
 ## Check occupancy
 
@@ -31,4 +33,6 @@ Use membership level 0 when the traveler says they have no status. Omit a creden
 
 Interpret dates and times in the lounge's local time zone and make that zone clear in the answer. Compare occupancy percentages for readings taken close together or forecasts for the same instant. Label stale forecasts and explain when a lounge is excluded because it is closed or lacks comparable data. Missing readings mean occupancy is unknown.
 
-For a visit recommendation, consider the user's terminal, eligible lounge options, and visit time. Ask for the approximate visit time when a recommendation depends on it.
+For a visit recommendation, use the terminal and visit timing already given or established for the flight. If the traveler says they'll arrive a set time before departure, subtract that lead time from a reliable departure time for their travel date. Use the resulting lounge-local date and time for the forecast.
+
+If departure times conflict or the visit time is still unresolved, give any useful eligible options and hours first. If the visit date is known, use the date-only hourly forecast and compare the same local hours where data is available. If a personalized forecast depends on the missing time, ask for the scheduled departure time or approximate visit time after giving the available guidance.
