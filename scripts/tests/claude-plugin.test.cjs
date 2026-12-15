@@ -31,7 +31,7 @@ test('rejects unsafe configuration, content drift and version mismatch', t => {
     dir => fs.appendFileSync(path.join(dir, 'claude/skills/lounge-occupancy/SKILL.md'), 'drift'),
     dir => fs.writeFileSync(path.join(dir, 'claude/.claude-plugin/icon.png'), 'drift'),
     dir => fs.writeFileSync(path.join(dir, 'claude/.mcp.json'), '{"mcpServers":{"loungebird":{"type":"http","url":"https://mcp.loungebird.app/mcp","headers":{}}}}'),
-    dir => { const p = path.join(dir, 'claude/.claude-plugin/plugin.json'); const x = JSON.parse(fs.readFileSync(p)); x.version = '1.0.2'; fs.writeFileSync(p, JSON.stringify(x)); },
+    dir => { const p = path.join(dir, 'claude/.claude-plugin/plugin.json'); const x = JSON.parse(fs.readFileSync(p)); x.version = x.version === '0.0.0' ? '0.0.1' : '0.0.0'; fs.writeFileSync(p, JSON.stringify(x)); },
     dir => fs.writeFileSync(path.join(dir, 'claude/README.md'), 'short'),
     dir => fs.writeFileSync(path.join(dir, 'claude/LICENSE'), 'changed'),
   ];
